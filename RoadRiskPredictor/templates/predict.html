@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Accident Severity</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-car-crash me-2"></i>Accident Severity Predictor
+            </a>
+            <div>
+                <a href="/insights" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-chart-line me-1"></i>Insights
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="prediction-card">
+                    <h2 class="text-center mb-4 title-glow">
+                        <i class="fas fa-brain me-2"></i>Accident Severity Prediction
+                    </h2>
+                    
+                    {% if not model_loaded %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Model not loaded. Please run train_model.py first.
+                    </div>
+                    {% endif %}
+
+                    <form id="predictionForm">
+                        <div class="row g-3">
+                            <!-- Day of Week -->
+                            <div class="col-md-6">
+                                <label class="form-label">Day of Week</label>
+                                <select class="form-select" name="day_of_week" required>
+                                    <option value="1">Monday</option>
+                                    <option value="2">Tuesday</option>
+                                    <option value="3">Wednesday</option>
+                                    <option value="4">Thursday</option>
+                                    <option value="5">Friday</option>
+                                    <option value="6">Saturday</option>
+                                    <option value="7">Sunday</option>
+                                </select>
+                            </div>
+
+                            <!-- Time of Day -->
+                            <div class="col-md-6">
+                                <label class="form-label">Time of Accident</label>
+                                <input type="time" class="form-control" name="time_of_day" value="12:00" required>
+                            </div>
+
+                            <!-- Weather Condition -->
+                            <div class="col-md-6">
+                                <label class="form-label">Weather Condition</label>
+                                <select class="form-select" name="weather" required>
+                                    <option value="1">Sunny/Clear</option>
+                                    <option value="2">Cloudy</option>
+                                    <option value="3">Rainy</option>
+                                    <option value="4">Foggy</option>
+                                    <option value="5">Windy</option>
+                                    <option value="7">Storm</option>
+                                    <option value="8" selected>Normal</option>
+                                    <option value="9">Light Rain</option>
+                                    <option value="10">Clear</option>
+                                    <option value="12">Night</option>
+                                </select>
+                            </div>
+
+                            <!-- Road Condition -->
+                            <div class="col-md-6">
+                                <label class="form-label">Road Surface Condition</label>
+                                <select class="form-select" name="road_condition" required>
+                                    <option value="1" selected>Dry</option>
+                                    <option value="2">Wet</option>
+                                    <option value="3">Slippery</option>
+                                    <option value="4">Icy</option>
+                                    <option value="5">Muddy</option>
+                                    <option value="6">Damaged</option>
+                                    <option value="7">Under Construction</option>
+                                    <option value="8">Oil Spill</option>
+                                </select>
+                            </div>
+
+                            <!-- Road Feature -->
+                            <div class="col-md-6">
+                                <label class="form-label">Road Feature</label>
+                                <select class="form-select" name="road_feature" required>
+                                    <option value="1">Intersection</option>
+                                    <option value="2" selected>Straight Road</option>
+                                    <option value="3">Curve</option>
+                                    <option value="4">Bridge</option>
+                                    <option value="5">Tunnel</option>
+                                </select>
+                            </div>
+
+                            <!-- Vehicle Type 1 -->
+                            <div class="col-md-6">
+                                <label class="form-label">Primary Vehicle Type</label>
+                                <select class="form-select" name="vehicle_type_1" required>
+                                    <option value="1" selected>Car</option>
+                                    <option value="2">Motorcycle</option>
+                                    <option value="3">Bus</option>
+                                    <option value="5">Truck</option>
+                                    <option value="6">Van</option>
+                                    <option value="7">Auto Rickshaw</option>
+                                    <option value="10">Heavy Vehicle</option>
+                                    <option value="11">Bicycle</option>
+                                    <option value="14">Pedestrian</option>
+                                </select>
+                            </div>
+
+                            <!-- Cause -->
+                            <div class="col-md-6">
+                                <label class="form-label">Primary Cause</label>
+                                <select class="form-select" name="causes" required>
+                                    <option value="1">Mechanical Failure</option>
+                                    <option value="2" selected>Driver Error</option>
+                                    <option value="3">Speeding</option>
+                                    <option value="4">Poor Visibility</option>
+                                </select>
+                            </div>
+
+                            <!-- Vehicle Type 2 (Optional) -->
+                            <div class="col-md-6">
+                                <label class="form-label">Secondary Vehicle (Optional)</label>
+                                <select class="form-select" name="vehicle_type_2">
+                                    <option value="0" selected>None</option>
+                                    <option value="1">Car</option>
+                                    <option value="2">Motorcycle</option>
+                                    <option value="3">Bus</option>
+                                    <option value="5">Truck</option>
+                                    <option value="6">Van</option>
+                                    <option value="7">Auto Rickshaw</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg predict-btn" {% if not model_loaded %}disabled{% endif %}>
+                                <i class="fas fa-magic me-2"></i>Predict Severity
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Results Section -->
+                    <div id="resultsSection" class="results-section mt-5" style="display: none;">
+                        <h3 class="text-center mb-4">Prediction Results</h3>
+                        <div id="predictionResult"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+</body>
+</html>
